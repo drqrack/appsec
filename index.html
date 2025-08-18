@@ -1201,6 +1201,70 @@
         </div>
       </div>
     </div>
+    <div id="product-detail-modal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black/40"></div>
+      <div
+        class="relative mx-auto mt-12 w-[95%] max-w-4xl bg-white rounded-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col"
+      >
+        <div class="flex items-center justify-between p-4 border-b">
+          <h3 class="text-xl font-bold" id="product-detail-title">Product Details</h3>
+          <button id="product-detail-close" class="rounded-md p-2 hover:bg-slate-100">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="p-5 overflow-y-auto">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <img
+                id="product-detail-image"
+                src=""
+                alt="Product"
+                class="w-full rounded-lg shadow-md"
+              />
+              <div class="mt-4">
+                <h4 class="font-semibold text-lg mb-2">Product Videos</h4>
+                <div class="grid grid-cols-1 gap-4" id="product-detail-videos">
+                  <!-- Videos will be inserted here dynamically -->
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="mb-4">
+                <h4 class="font-semibold text-lg mb-2">Description</h4>
+                <p id="product-detail-description" class="text-slate-700"></p>
+              </div>
+              <div class="mb-4">
+                <h4 class="font-semibold text-lg mb-2">Features</h4>
+                <ul id="product-detail-features" class="text-sm text-slate-600 space-y-2">
+                  <!-- Features will be inserted here dynamically -->
+                </ul>
+              </div>
+              <div class="mb-4">
+                <h4 class="font-semibold text-lg mb-2">Specifications</h4>
+                <div id="product-detail-specs" class="grid grid-cols-2 gap-2 text-sm">
+                  <!-- Specifications will be inserted here dynamically -->
+                </div>
+              </div>
+              <div class="mb-4">
+                <h4 class="font-semibold text-lg mb-2">Usage Instructions</h4>
+                <div id="product-detail-instructions" class="text-sm text-slate-700">
+                  <!-- Instructions will be inserted here dynamically -->
+                </div>
+              </div>
+              <div class="mt-6 flex items-center justify-between">
+                <span id="product-detail-price" class="text-amber-700 font-extrabold text-xl"></span>
+                <button
+                  id="product-detail-add-to-cart"
+                  class="bg-slate-900 text-white px-6 py-2 rounded-lg hover:bg-slate-700 transition"
+                >
+                  Add to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <footer class="bg-slate-950 text-slate-200 mt-12">
       <div
         class="max-w-7xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4"
