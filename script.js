@@ -73,6 +73,7 @@
   const cartItemsContainer = qs('#cart-items');
   const cartSubtotalEl = qs('#cart-subtotal');
   const cartClearBtn = qs('#cart-clear');
+  const cartCheckoutBtn = qs('#cart-checkout');
   const cartCountDesktop = qs('#cart-count');
   const cartCountMobile = qs('#cart-count-mobile');
 
@@ -176,6 +177,64 @@
     });
   }
 
+  // Payment modal elements
+  const paymentModal = qs('#payment-modal');
+  const paymentClose = qs('#payment-close');
+  const paymentCancel = qs('#payment-cancel');
+  const paymentPaid = qs('#payment-paid');
+  const paymentAmount = qs('#payment-amount');
+  const paymentRef = qs('#payment-reference');
+  const paymentNumber = qs('#payment-number');
+  const copyAmount = qs('#payment-copy-amount');
+  const copyNumber = qs('#payment-copy-number');
+  const copyRef = qs('#payment-copy-ref');
+
+  function generateReference() {
+    const now = new Date();
+    const ts = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
+    const rnd = Math.floor(Math.random() * 900 + 100);
+    return `APPSEC-${ts}-${rnd}`;
+  }
+
+  function openPayment() {
+    if (!paymentModal) return;
+    const subtotal = getSubtotal(loadCart());
+    if (paymentAmount) paymentAmount.textContent = formatCurrency(subtotal);
+    if (paymentRef) paymentRef.textContent = generateReference();
+    paymentModal.classList.remove('hidden');
+  }
+
+  function closePayment() {
+    if (!paymentModal) return;
+    paymentModal.classList.add('hidden');
+  }
+
+  function copyText(el) {
+    if (!el) return;
+    const text = el.textContent || '';
+    navigator.clipboard?.writeText(text).catch(() => {});
+  }
+
+  if (cartCheckoutBtn) cartCheckoutBtn.addEventListener('click', () => {
+    if (getCount(loadCart()) === 0) return;
+    closeCart();
+    openPayment();
+  });
+
+  if (paymentClose) paymentClose.addEventListener('click', closePayment);
+  if (paymentCancel) paymentCancel.addEventListener('click', closePayment);
+  if (paymentPaid)
+    paymentPaid.addEventListener('click', () => {
+      // Mark as paid: clear cart and give a simple confirmation
+      saveCart([]);
+      renderCart();
+      closePayment();
+      alert('Thank you! Your payment will be verified shortly.');
+    });
+  if (copyAmount) copyAmount.addEventListener('click', () => copyText(paymentAmount));
+  if (copyNumber) copyNumber.addEventListener('click', () => copyText(paymentNumber));
+  if (copyRef) copyRef.addEventListener('click', () => copyText(paymentRef));
+
   // Add to cart (event delegation)
   if (productGrid) {
     productGrid.addEventListener('click', (e) => {
@@ -203,6 +262,63 @@
 
   // Initial render
   renderCart();
+  // Populate contact product select
+  const productSelect = qs('#product-select');
+  if (productSelect && productGrid) {
+    const options = qsa('[data-product-id]', productGrid).map((card) => ({
+      id: card.getAttribute('data-product-id'),
+      name: card.getAttribute('data-name') || 'Product',
+    }));
+    options.forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = opt.id;
+      o.textContent = opt.name;
+      productSelect.appendChild(o);
+    });
+  }
+
+  // Contact form submit -> mailto
+  const contactForm = qs('#contact-form');
+  const contactStatus = qs('#contact-status');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(contactForm);
+      const name = String(formData.get('name') || '').trim();
+      const email = String(formData.get('email') || '').trim();
+      const phone = String(formData.get('phone') || '').trim();
+      const productId = String(formData.get('product') || '');
+      const productName = productId
+        ? (qsa('[data-product-id="' + productId + '"]', productGrid)[0]?.getAttribute('data-name') || productId)
+        : '';
+      const message = String(formData.get('message') || '').trim();
+      const consent = /** @type {HTMLInputElement|null} */ (qs('#consent'))?.checked;
+
+      if (!name || !email || !message) {
+        if (contactStatus) contactStatus.textContent = 'Please fill in name, email and message.';
+        return;
+      }
+      if (!consent) {
+        if (contactStatus) contactStatus.textContent = 'Please agree to be contacted.';
+        return;
+      }
+
+      const to = contactForm.getAttribute('data-email') || 'support@appsec.com';
+      const subject = encodeURIComponent(`Enquiry${productName ? ` about ${productName}` : ''} from ${name}`);
+      const lines = [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        phone ? `Phone: ${phone}` : null,
+        productName ? `Product: ${productName}` : 'Product: General enquiry',
+        '',
+        message,
+      ].filter(Boolean);
+      const body = encodeURIComponent(lines.join('\n'));
+      const url = `mailto:${to}?subject=${subject}&body=${body}`;
+      window.location.href = url;
+      if (contactStatus) contactStatus.textContent = 'Opening your email client...';
+    });
+  }
 })();
 
 
